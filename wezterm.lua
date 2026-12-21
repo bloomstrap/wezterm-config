@@ -395,9 +395,12 @@ config.key_tables = {
 			key = "q",
 			action = wezterm.action_callback(function(window, pane)
 				local tab_id = window:active_tab():tab_id()
+
+				-- Close the tab before killing sessions: killing a session first exits
+				-- the tmux client in `pane`, leaving CloseCurrentTab with a dead pane
+				window:perform_action(wezterm.action.CloseCurrentTab({ confirm = false }), pane)
 				wezterm.run_child_process({ "wtmux", "kill-session", "-t", "wezterm-bottom-" .. tab_id })
 				wezterm.run_child_process({ "wtmux", "kill-session", "-t", "wezterm-left-" .. tab_id })
-				window:perform_action(wezterm.action.CloseCurrentTab({ confirm = false }), pane)
 			end),
 		},
 		{ -- Rename current tab
